@@ -1,2 +1,65 @@
-﻿// See https://aka.ms/new-console-template for more information
-Console.WriteLine("Hello, World!");
+﻿using System;
+using System.Threading;
+
+class Program
+{
+    static void Main()
+    {
+        Random rng = new Random();
+
+        while (true)
+        {
+            Console.WriteLine("=== CRASH GAME ===");
+            Console.WriteLine("Press Enter to start a round, or type 'q' to quit:");
+            string input = Console.ReadLine();
+            if (input?.ToLower() == "q")
+                break;
+
+            PlayRound(rng);
+        }
+
+        Console.WriteLine("Thanks for playing!");
+    }
+
+    static void PlayRound(Random rng)
+    {
+        int crashPoint = rng.Next(1, 101); // crash between 1–100
+        int multiplier = 1;
+        bool cashedOut = false;
+
+        Console.WriteLine("Round starting... (press 'c' to cash out at any time)");
+
+        while (true)
+        {
+            // Check if user pressed 'c' to cash out (non-blocking)
+            if (Console.KeyAvailable)
+            {
+                var key = Console.ReadKey(intercept: true);
+                if (key.Key == ConsoleKey.C)
+                {
+                    Console.WriteLine($"✅ You cashed out at {multiplier}x!");
+                    cashedOut = true;
+                    break;
+                }
+            }
+
+            // Print current multiplier
+            Console.WriteLine($"Multiplier: {multiplier}x");
+
+            // Check for crash
+            if (multiplier == crashPoint)
+            {
+                Console.WriteLine($"💥 Crashed at {crashPoint}x!");
+                break;
+            }
+
+            multiplier++;
+            Thread.Sleep(1000); // 1 second delay
+        }
+
+        if (!cashedOut && multiplier != crashPoint)
+        {
+            Console.WriteLine("Round ended.\n");
+        }
+    }
+}
