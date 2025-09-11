@@ -1,10 +1,10 @@
 {
   "version": 2,
-  "dgSpecHash": "0+KuRZ/LFUk=",
+  "dgSpecHash": "AwdM4vQFyPw=",
   "success": true,
-  "projectFilePath": "C:\\Users\\jmfrrud\\source\\repos\\codejam2\\codejam2.csproj",
+  "projectFilePath": "C:\\Users\\jmfxyec\\OneDrive - JM Family Enterprises\\Desktop\\Academy\\CodeJams\\codejam2\\codejam2.csproj",
   "expectedPackageFiles": [
-    "C:\\Users\\jmfrrud\\.nuget\\packages\\spectre.console\\0.51.1\\spectre.console.0.51.1.nupkg.sha512"
+    "C:\\Users\\jmfxyec\\.nuget\\packages\\spectre.console\\0.51.1\\spectre.console.0.51.1.nupkg.sha512"
   ],
   "logs": []
 }
