@@ -1,0 +1,15 @@
+C:\Users\jmfxyec\OneDrive - JM Family Enterprises\Desktop\Academy\CodeJams\codejam2\bin\Debug\net9.0\codejam2.exe
+C:\Users\jmfxyec\OneDrive - JM Family Enterprises\Desktop\Academy\CodeJams\codejam2\bin\Debug\net9.0\codejam2.deps.json
+C:\Users\jmfxyec\OneDrive - JM Family Enterprises\Desktop\Academy\CodeJams\codejam2\bin\Debug\net9.0\codejam2.runtimeconfig.json
+C:\Users\jmfxyec\OneDrive - JM Family Enterprises\Desktop\Academy\CodeJams\codejam2\bin\Debug\net9.0\codejam2.dll
+C:\Users\jmfxyec\OneDrive - JM Family Enterprises\Desktop\Academy\CodeJams\codejam2\bin\Debug\net9.0\codejam2.pdb
+C:\Users\jmfxyec\OneDrive - JM Family Enterprises\Desktop\Academy\CodeJams\codejam2\obj\Debug\net9.0\codejam2.GeneratedMSBuildEditorConfig.editorconfig
+C:\Users\jmfxyec\OneDrive - JM Family Enterprises\Desktop\Academy\CodeJams\codejam2\obj\Debug\net9.0\codejam2.AssemblyInfoInputs.cache
+C:\Users\jmfxyec\OneDrive - JM Family Enterprises\Desktop\Academy\CodeJams\codejam2\obj\Debug\net9.0\codejam2.AssemblyInfo.cs
+C:\Users\jmfxyec\OneDrive - JM Family Enterprises\Desktop\Academy\CodeJams\codejam2\obj\Debug\net9.0\codejam2.csproj.CoreCompileInputs.cache
+C:\Users\jmfxyec\OneDrive - JM Family Enterprises\Desktop\Academy\CodeJams\codejam2\obj\Debug\net9.0\codejam2.sourcelink.json
+C:\Users\jmfxyec\OneDrive - JM Family Enterprises\Desktop\Academy\CodeJams\codejam2\obj\Debug\net9.0\codejam2.dll
+C:\Users\jmfxyec\OneDrive - JM Family Enterprises\Desktop\Academy\CodeJams\codejam2\obj\Debug\net9.0\refint\codejam2.dll
+C:\Users\jmfxyec\OneDrive - JM Family Enterprises\Desktop\Academy\CodeJams\codejam2\obj\Debug\net9.0\codejam2.pdb
+C:\Users\jmfxyec\OneDrive - JM Family Enterprises\Desktop\Academy\CodeJams\codejam2\obj\Debug\net9.0\codejam2.genruntimeconfig.cache
+C:\Users\jmfxyec\OneDrive - JM Family Enterprises\Desktop\Academy\CodeJams\codejam2\obj\Debug\net9.0\ref\codejam2.dll
