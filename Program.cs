@@ -23,7 +23,7 @@ class Program
 
     static void PlayRound(Random rng)
     {
-        int crashPoint = rng.Next(1, 101); // crash between 1–100
+        int crashPoint = rng.Next(1, 10); // crash between 1–100
         int multiplier = 1;
         bool cashedOut = false;
 
@@ -62,4 +62,17 @@ class Program
             Console.WriteLine("Round ended.\n");
         }
     }
+
+
+    // TODO
+    /*
+        1. Add button for CASHING OUT
+        2. Add nice image for game start (ASCII Art)
+        3. Balance logic (start with $100)
+        4. Come up with algorithm for calculating when its going to bust
+        5. Spetre graph for watching multiplier
+        6. Should see where the game busts if cashout
+        7. ASCII art for when we busts
+    */
+
 }
