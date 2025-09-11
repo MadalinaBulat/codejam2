@@ -13,7 +13,7 @@ using System.Reflection;
 [assembly: System.Reflection.AssemblyCompanyAttribute("codejam2")]
 [assembly: System.Reflection.AssemblyConfigurationAttribute("Debug")]
 [assembly: System.Reflection.AssemblyFileVersionAttribute("1.0.0.0")]
-[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+fc8cd614415d14c97fc249863c024be086f02b04")]
+[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+cc0dfc8b57e42fe10d502b6a55e3bb57a6e575e1")]
 [assembly: System.Reflection.AssemblyProductAttribute("codejam2")]
 [assembly: System.Reflection.AssemblyTitleAttribute("codejam2")]
 [assembly: System.Reflection.AssemblyVersionAttribute("1.0.0.0")]
