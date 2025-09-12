@@ -95,7 +95,7 @@ class Program
                 if (Console.KeyAvailable)
                 {
                     var key = Console.ReadKey(intercept: true).Key;
-                    if (key == ConsoleKey.Spacebar)
+                    if (key == ConsoleKey.Spacebar && !cashedOut)
                     {
                         cashedOut = true;
                         cashoutAt = mult;
@@ -109,7 +109,7 @@ class Program
                 int width = Math.Clamp(AnsiConsole.Profile.Width - 12, 50, 160);
                 int height = Math.Clamp((int)(AnsiConsole.Profile.Height * 0.25), 10, 18); // nice tall graph
 
-                // Y auto-scales to the current max we care about
+                // Y auto-scales to the current max
                 double yMax = Math.Max(crashPoint, Math.Max(1.0, mult));
 
                 // Build a multi-row graph; turns red while blinking after bust
@@ -129,7 +129,7 @@ class Program
                 string state = busted
                     ? $"[bold red]💥 CRASHED at x{mult:F2}[/]"
                     : cashedOut
-                        ? $"[bold lime]✅ CASHED OUT at x{mult:F2}[/]"
+                        ? $"[bold lime]✅ CASHED OUT at x{cashoutAt!.Value:F2}[/]"
                         : $"Press [yellow]Space[/] to {button}";
 
                 statusPanel = new Panel(new Markup(state + "\n[grey]Graph shows entire history (Y auto-scales).[/]"))
@@ -141,6 +141,15 @@ class Program
                 if (busted)
                 {
                     finalMult = mult;
+
+                    if (cashedOut && cashoutAt.HasValue && cashoutAt.Value < crashPoint)
+                    {
+                        decimal win = Math.Round(bet * (decimal)cashoutAt.Value, 2);
+                        decimal profit = win - bet;
+                        Balance += win;
+
+                        AnsiConsole.MarkupLine($"\n[bold lime]✅ You cashed out at x{cashoutAt:F2}[/] for [bold]{win:C}[/] (profit [green]{profit:C}[/]).");
+                    }
 
                     // Blink the graph red a few times on crash
                     for (int i = 0; i < 8; i++) // ~1s blink
@@ -165,19 +174,6 @@ class Program
                 Thread.Sleep(10); // ~100 updates/sec for smooth hundredths
             }
         });
-
-        // Payouts + final balance
-        if (cashedOut && !busted)
-        {
-            decimal win = Math.Round(bet * (decimal)cashoutAt.Value, 2);
-            decimal profit = win - bet;
-            Balance += win;
-            AnsiConsole.MarkupLine($"[bold lime]✅ You cashed out at x{cashoutAt:F2}[/] for [bold]{win:C}[/] (profit [green]{profit:C}[/]).");
-        }
-        else
-        {
-            AnsiConsole.MarkupLine($"[bold red]💥 Crashed at x{finalMult:F2}[/]. You lost your bet of [red]{bet:C}[/].");
-        }
 
         AnsiConsole.MarkupLine($"[bold]Current Balance:[/] [green]{Balance:C}[/]");
     }
