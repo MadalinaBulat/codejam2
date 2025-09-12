@@ -188,93 +188,6 @@ class Program
 
     // Render entire history within available width by resampling data to columns.
     // Uses Unicode block levels U+2581..U+2588 to approximate height.
-    static string BuildBarsFull(List<double> data, double max, int width)
-    {
-        if (data.Count == 0 || width <= 0) return "";
-        var cols = new char[width];
-
-        if (data.Count <= width)
-        {
-            for (int i = 0; i < data.Count; i++)
-                cols[i] = LevelChar(data[i], max);
-            // fill remainder with thin baseline so length matches width (optional)
-            for (int i = data.Count; i < width; i++)
-                cols[i] = ' ';
-        }
-        else
-        {
-            // Resample by picking representative points across the whole series
-            for (int x = 0; x < width; x++)
-            {
-                int idx = (int)Math.Round(x * (data.Count - 1) / (double)(width - 1));
-                cols[x] = LevelChar(data[idx], max);
-            }
-        }
-
-        return new string(cols);
-    }
-
-    static string BuildGraphGrid(List<double> data, double maxY, int width, int height, bool blinkOn, bool crashed, double? cashoutAt = null)
-    {
-        int cashoutColumn = -1;
-        if (cashoutAt.HasValue && data.Count > 0)
-        {
-            int dataIndex = data.FindIndex(v => v >= cashoutAt.Value);
-            if (dataIndex != -1)
-                cashoutColumn = (int)Math.Round(dataIndex * (width - 1) / (double)(data.Count - 1));
-        }
-
-        if (maxY <= 0) maxY = 1;
-        if (width <= 0 || height <= 0 || data.Count == 0) return "";
-
-        // Bucketize entire history into 'width' columns, preserving spikes via max.
-        var cols = BucketizeMax(data, width);
-
-        // Convert each column's value to a vertical height (0..height)
-        var h = new int[width];
-        for (int x = 0; x < width; x++)
-            h[x] = (int)Math.Clamp(Math.Round(cols[x] / maxY * height), 0, height);
-
-        // Rightmost (current) column index to highlight
-        int lastIdx = (data.Count <= width) ? Math.Max(0, data.Count - 1) : width - 1;
-
-        var sb = new System.Text.StringBuilder();
-
-        // Draw from TOP row to BOTTOM row so the bars "fill upward"
-        for (int row = height - 1; row >= 0; row--)
-        {
-            sb.Append("[grey]│[/]"); // Y-axis
-
-            for (int x = 0; x < width; x++)
-            {
-                bool fill = h[x] > row; // bottom-up fill
-                if (!fill)
-                {
-                    sb.Append(' ');
-                    continue;
-                }
-
-                // Color rules:
-                //  - When crashed & blinking: everything red
-                //  - Otherwise: highlight the rightmost/active column, others blue
-                string color =
-                    (crashed && blinkOn) ? "red" :
-                    (x == lastIdx) ? "aqua" :
-                                            "deepskyblue1";
-
-                sb.Append($"[{color}]█[/]");
-            }
-
-            sb.Append('\n');
-        }
-
-        // Bottom X-axis
-        sb.Append("[grey]└");
-        sb.Append(new string('─', width));
-        sb.Append("[/]");
-        return sb.ToString();
-    }
-
 
     static double[] BucketizeMax(List<double> data, int width)
     {
@@ -417,51 +330,40 @@ class Program
     }
 
 
+
+    // Welcome art when program first loads
+    // Purely for visuals using `Spectre.Console` Lib
     static void Welcome()
     {
         AnsiConsole.Clear();
 
-        // MattGoods Casino
-        // Title: "MattGoods" (yellow) + "CRASH" (light blue)
-        var left = new FigletText("MattGood").Color(Color.Yellow);
-        var right = new FigletText(" CRASH").Color(Color.DeepSkyBlue1);
+        var title = new FigletText("MGoods Casino").Color(Color.Cyan1).Centered();
 
-        var grid = new Grid();
-        grid.AddColumn(new GridColumn());
-        grid.AddColumn(new GridColumn());
-        grid.AddRow(left, right);
+        AnsiConsole.Write(title);
 
-        // Center the whole grid
-        AnsiConsole.Write(Align.Center(grid));
-
-        var rule = new Rule("[bold yellow]--[/]")
-        {
-            Justification = Justify.Center,
-            Style = new Style(Color.Grey54)
-        };
+        var rule = new Rule("[Cyan]--[/]") { Justification = Justify.Center, Style = new Style(Color.Grey54) };
         AnsiConsole.Write(rule);
 
-        // Intro copy (centered)
-        // Intro copy (centered)
+        // Intro to MGoods Casino
         AnsiConsole.Write(Align.Center(new Markup("Welcome to our casino, the only game we offer is [bold]CRASH[/].")));
         AnsiConsole.Write(Align.Center(new Markup("Enter your wager, watch the graph go up, and win money (fake)")));
         AnsiConsole.WriteLine();
         AnsiConsole.WriteLine();
         AnsiConsole.WriteLine();
 
-        // Controls table (centered)
+        // Controls to play the game
         var controls = new Table
         {
-            Expand = false,                      // allows Align.Center to work nicely
+            Expand = false,
             Border = TableBorder.Rounded,
             BorderStyle = new Style(Color.CadetBlue)
         };
-        controls.Title = new TableTitle("[cyan]Controls[/]");   // <-- FIX: TableTitle, not string
+        controls.Title = new TableTitle("[cyan]Controls[/]");
         controls.AddColumn(new TableColumn("[bold]Key[/]").Centered());
         controls.AddColumn(new TableColumn("[bold]Action[/]").Centered());
         controls.AddRow("[yellow]Enter[/]", "Start a round");
-        controls.AddRow("[yellow]C[/]", "Cash out during a round");
-        controls.AddRow("[yellow]Q[/]", "Quit from the main menu");
+        controls.AddRow("[yellow]Space[/]", "Cash out during a round");
+        controls.AddRow("[yellow]Q[/]", "Leave the casino (end program)");
 
         AnsiConsole.Write(Align.Center(controls));
         AnsiConsole.WriteLine();
@@ -469,7 +371,7 @@ class Program
         AnsiConsole.WriteLine();
 
 
-        // Start panel (centered)
+        // Start box telling the user to hit 'enter to begin'
         var panel = new Panel("[bold cyan]Press Enter to begin[/]\n[dim]You can quit later with 'q' at the prompt[/]")
         {
             Border = BoxBorder.Double,
