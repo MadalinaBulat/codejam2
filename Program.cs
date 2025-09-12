@@ -209,18 +209,6 @@ class Program
         return cols;
     }
 
-    static char LevelChar(double v, double max)
-    {
-        if (max <= 0) return ' ';
-        double level = Math.Clamp(Math.Round(v * 8.0 / max), 1, 8);
-        return (char)(0x2580 + (int)level); // U+2581..U+2588
-    }
-
-    // LINE GRAPH (Stake-like): empty grid + rising polyline.
-    // - Whole history bucketized to width
-    // - Y auto-scales to max (crash or current)
-    // - Current (rightmost) point highlighted
-    // - When crashed && blinkOn: line turns red
     static string BuildLineGraphGrid(List<double> data, double maxY, int width, int height, bool blinkOn, bool crashed)
     {
         if (maxY <= 0) maxY = 1;
@@ -302,51 +290,40 @@ class Program
     }
 
 
+
+    // Welcome art when program first loads
+    // Purely for visuals using `Spectre.Console` Lib
     static void Welcome()
     {
         AnsiConsole.Clear();
 
-        // MattGoods Casino
-        // Title: "MattGoods" (yellow) + "CRASH" (light blue)
-        var left = new FigletText("MattGood").Color(Color.Yellow);
-        var right = new FigletText(" CRASH").Color(Color.DeepSkyBlue1);
+        var title = new FigletText("MGoods Casino").Color(Color.Cyan1).Centered();
 
-        var grid = new Grid();
-        grid.AddColumn(new GridColumn());
-        grid.AddColumn(new GridColumn());
-        grid.AddRow(left, right);
+        AnsiConsole.Write(title);
 
-        // Center the whole grid
-        AnsiConsole.Write(Align.Center(grid));
-
-        var rule = new Rule("[bold yellow]--[/]")
-        {
-            Justification = Justify.Center,
-            Style = new Style(Color.Grey54)
-        };
+        var rule = new Rule("[Cyan]--[/]") { Justification = Justify.Center, Style = new Style(Color.Grey54) };
         AnsiConsole.Write(rule);
 
-        // Intro copy (centered)
-        // Intro copy (centered)
+        // Intro to MGoods Casino
         AnsiConsole.Write(Align.Center(new Markup("Welcome to our casino, the only game we offer is [bold]CRASH[/].")));
         AnsiConsole.Write(Align.Center(new Markup("Enter your wager, watch the graph go up, and win money (fake)")));
         AnsiConsole.WriteLine();
         AnsiConsole.WriteLine();
         AnsiConsole.WriteLine();
 
-        // Controls table (centered)
+        // Controls to play the game
         var controls = new Table
         {
-            Expand = false,                      // allows Align.Center to work nicely
+            Expand = false,
             Border = TableBorder.Rounded,
             BorderStyle = new Style(Color.CadetBlue)
         };
-        controls.Title = new TableTitle("[cyan]Controls[/]");   // <-- FIX: TableTitle, not string
+        controls.Title = new TableTitle("[cyan]Controls[/]");
         controls.AddColumn(new TableColumn("[bold]Key[/]").Centered());
         controls.AddColumn(new TableColumn("[bold]Action[/]").Centered());
         controls.AddRow("[yellow]Enter[/]", "Start a round");
-        controls.AddRow("[yellow]C[/]", "Cash out during a round");
-        controls.AddRow("[yellow]Q[/]", "Quit from the main menu");
+        controls.AddRow("[yellow]Space[/]", "Cash out during a round");
+        controls.AddRow("[yellow]Q[/]", "Leave the casino (end program)");
 
         AnsiConsole.Write(Align.Center(controls));
         AnsiConsole.WriteLine();
@@ -354,7 +331,7 @@ class Program
         AnsiConsole.WriteLine();
 
 
-        // Start panel (centered)
+        // Start box telling the user to hit 'enter to begin'
         var panel = new Panel("[bold cyan]Press Enter to begin[/]\n[dim]You can quit later with 'q' at the prompt[/]")
         {
             Border = BoxBorder.Double,
