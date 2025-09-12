@@ -34,3 +34,21 @@ C:\Users\jmfrrud\source\repos\codejam2\obj\Debug\net9.0\ref\codejam2.dll
 C:\Users\jmfxyec\OneDrive - JM Family Enterprises\Desktop\Academy\CodeJams\codejam2\bin\Debug\net9.0\Spectre.Console.dll
 C:\Users\jmfxyec\OneDrive - JM Family Enterprises\Desktop\Academy\CodeJams\codejam2\obj\Debug\net9.0\codejam2.csproj.AssemblyReference.cache
 C:\Users\jmfxyec\OneDrive - JM Family Enterprises\Desktop\Academy\CodeJams\codejam2\obj\Debug\net9.0\codejam2.csproj.Up2Date
+C:\Users\jmfdusq\Downloads\code-jams\code-jam-2\codejam2\bin\Debug\net9.0\codejam2.exe
+C:\Users\jmfdusq\Downloads\code-jams\code-jam-2\codejam2\bin\Debug\net9.0\codejam2.deps.json
+C:\Users\jmfdusq\Downloads\code-jams\code-jam-2\codejam2\bin\Debug\net9.0\codejam2.runtimeconfig.json
+C:\Users\jmfdusq\Downloads\code-jams\code-jam-2\codejam2\bin\Debug\net9.0\codejam2.dll
+C:\Users\jmfdusq\Downloads\code-jams\code-jam-2\codejam2\bin\Debug\net9.0\codejam2.pdb
+C:\Users\jmfdusq\Downloads\code-jams\code-jam-2\codejam2\bin\Debug\net9.0\Spectre.Console.dll
+C:\Users\jmfdusq\Downloads\code-jams\code-jam-2\codejam2\obj\Debug\net9.0\codejam2.csproj.AssemblyReference.cache
+C:\Users\jmfdusq\Downloads\code-jams\code-jam-2\codejam2\obj\Debug\net9.0\codejam2.GeneratedMSBuildEditorConfig.editorconfig
+C:\Users\jmfdusq\Downloads\code-jams\code-jam-2\codejam2\obj\Debug\net9.0\codejam2.AssemblyInfoInputs.cache
+C:\Users\jmfdusq\Downloads\code-jams\code-jam-2\codejam2\obj\Debug\net9.0\codejam2.AssemblyInfo.cs
+C:\Users\jmfdusq\Downloads\code-jams\code-jam-2\codejam2\obj\Debug\net9.0\codejam2.csproj.CoreCompileInputs.cache
+C:\Users\jmfdusq\Downloads\code-jams\code-jam-2\codejam2\obj\Debug\net9.0\codejam2.sourcelink.json
+C:\Users\jmfdusq\Downloads\code-jams\code-jam-2\codejam2\obj\Debug\net9.0\codejam2.csproj.Up2Date
+C:\Users\jmfdusq\Downloads\code-jams\code-jam-2\codejam2\obj\Debug\net9.0\codejam2.dll
+C:\Users\jmfdusq\Downloads\code-jams\code-jam-2\codejam2\obj\Debug\net9.0\refint\codejam2.dll
+C:\Users\jmfdusq\Downloads\code-jams\code-jam-2\codejam2\obj\Debug\net9.0\codejam2.pdb
+C:\Users\jmfdusq\Downloads\code-jams\code-jam-2\codejam2\obj\Debug\net9.0\codejam2.genruntimeconfig.cache
+C:\Users\jmfdusq\Downloads\code-jams\code-jam-2\codejam2\obj\Debug\net9.0\ref\codejam2.dll
