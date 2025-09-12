@@ -18,3 +18,6 @@ Bet fake money, watch the multiplier climb, and cash out before it crashes!
 2. Restore dependencies:
    ```bash
    dotnet restore
+3. Run Program.cs
+   ```bash
+   dotnet run
