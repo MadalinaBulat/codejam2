@@ -78,6 +78,7 @@ class Program
         double mult = 1.00;
         const double step = 0.01; // hundredths
         bool cashedOut = false;
+        double? cashoutAt = null;
         bool busted = false;
 
         var points = new List<double>();
@@ -94,7 +95,11 @@ class Program
                 if (Console.KeyAvailable)
                 {
                     var key = Console.ReadKey(intercept: true).Key;
-                    if (key == ConsoleKey.Spacebar) cashedOut = true;
+                    if (key == ConsoleKey.Spacebar)
+                    {
+                        cashedOut = true;
+                        cashoutAt = mult;
+                    }
                 }
 
                 points.Add(mult);
@@ -109,7 +114,7 @@ class Program
 
                 // Build a multi-row graph; turns red while blinking after bust
                 bool blinkOn = false;
-                string graphMarkup = BuildGraphGrid(points, yMax, width, height, blinkOn: false, crashed: false);
+                string graphMarkup = BuildGraphGrid(points, yMax, width, height, blinkOn: false, crashed: false, cashoutAt);
 
                 // Pulsing CASH OUT "button"
                 bool pulse = (DateTime.UtcNow.Millisecond / 250) % 2 == 0;
@@ -133,28 +138,25 @@ class Program
                 ctx.UpdateTarget(new Rows(graphPanel, statusPanel));
                 ctx.Refresh();
 
-                if (busted || cashedOut)
+                if (busted)
                 {
                     finalMult = mult;
 
                     // Blink the graph red a few times on crash
-                    if (busted)
+                    for (int i = 0; i < 8; i++) // ~1s blink
                     {
-                        for (int i = 0; i < 8; i++) // ~1s blink
-                        {
-                            bool on = (i % 2 == 0);
-                            string blinkGraph = BuildGraphGrid(points, yMax, width, height, blinkOn: on, crashed: true);
-                            graphPanel = new Panel(new Markup(blinkGraph))
-                                .Header($"Bal: [green]{Balance:C}[/]  |  Bet: [yellow]{bet:C}[/]  |  x{mult:F2}  (Bust ≈ [red]x{crashPoint:F2}[/])")
-                                .Border(BoxBorder.Rounded).Expand();
+                        bool on = (i % 2 == 0);
+                        string blinkGraph = BuildGraphGrid(points, yMax, width, height, blinkOn: on, crashed: true, cashoutAt);
+                        graphPanel = new Panel(new Markup(blinkGraph))
+                            .Header($"Bal: [green]{Balance:C}[/]  |  Bet: [yellow]{bet:C}[/]  |  x{mult:F2}  (Bust ≈ [red]x{crashPoint:F2}[/])")
+                            .Border(BoxBorder.Rounded).Expand();
 
-                            statusPanel = new Panel(new Markup($"[bold red]💥 CRASHED at x{mult:F2}[/]"))
-                                .Border(BoxBorder.Double).Expand();
+                        statusPanel = new Panel(new Markup($"[bold red]💥 CRASHED at x{mult:F2}[/]"))
+                            .Border(BoxBorder.Double).Expand();
 
-                            ctx.UpdateTarget(new Rows(graphPanel, statusPanel));
-                            ctx.Refresh();
-                            Thread.Sleep(120);
-                        }
+                        ctx.UpdateTarget(new Rows(graphPanel, statusPanel));
+                        ctx.Refresh();
+                        Thread.Sleep(120);
                     }
                     break;
                 }
@@ -167,10 +169,10 @@ class Program
         // Payouts + final balance
         if (cashedOut && !busted)
         {
-            decimal win = Math.Round(bet * (decimal)finalMult, 2);
+            decimal win = Math.Round(bet * (decimal)cashoutAt.Value, 2);
             decimal profit = win - bet;
             Balance += win;
-            AnsiConsole.MarkupLine($"[bold lime]✅ You cashed out at x{finalMult:F2}[/] for [bold]{win:C}[/] (profit [green]{profit:C}[/]).");
+            AnsiConsole.MarkupLine($"[bold lime]✅ You cashed out at x{cashoutAt:F2}[/] for [bold]{win:C}[/] (profit [green]{profit:C}[/]).");
         }
         else
         {
@@ -208,8 +210,16 @@ class Program
         return new string(cols);
     }
 
-    static string BuildGraphGrid(List<double> data, double maxY, int width, int height, bool blinkOn, bool crashed)
+    static string BuildGraphGrid(List<double> data, double maxY, int width, int height, bool blinkOn, bool crashed, double? cashoutAt = null)
     {
+        int cashoutColumn = -1;
+        if (cashoutAt.HasValue && data.Count > 0)
+        {
+            int dataIndex = data.FindIndex(v => v >= cashoutAt.Value);
+            if (dataIndex != -1)
+                cashoutColumn = (int)Math.Round(dataIndex * (width - 1) / (double)(data.Count - 1));
+        }
+
         if (maxY <= 0) maxY = 1;
         if (width <= 0 || height <= 0 || data.Count == 0) return "";
 
@@ -227,7 +237,10 @@ class Program
             for (int x = 0; x < width; x++)
             {
                 double v = cols[x];
-                if (v >= threshold)
+
+                if (x == cashoutColumn && v >= threshold)
+                    sb.Append("[lime]↑[/]"); // or ▴, ⚑, etc.
+                else if (v >= threshold)
                     sb.Append($"[{colColor}]█[/]");
                 else
                     sb.Append(" ");
