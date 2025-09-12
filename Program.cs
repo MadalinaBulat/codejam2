@@ -105,6 +105,11 @@ class Program
 
                 points.Add(mult);
                 if (mult > yMaxSeen) yMaxSeen = mult;
+
+
+                mult = Math.Round(mult + step, 2);
+                Thread.Sleep(7); // ~100 updates/sec for smooth hundredths
+
                 busted = mult >= crashPoint;
 
                 // Graph size
@@ -115,7 +120,7 @@ class Program
                 double yMax = Math.Max(crashPoint, Math.Max(1.0, mult));
 
                 // Stake-like line graph
-                string graphMarkup = BuildLineGraphGrid(points, yMax, width, height, blinkOn: false, crashed: false);
+                string graphMarkup = BuildLineGraphGrid(points, yMax, width, height, blinkOn: false, crashed: false, cashoutAt);
 
                 // Pulsing CASH OUT "button"
                 bool pulse = (DateTime.UtcNow.Millisecond / 250) % 2 == 0;
@@ -144,41 +149,38 @@ class Program
                 {
                     finalMult = mult;
 
-                    if (cashedOut && cashoutAt.HasValue && cashoutAt.Value < crashPoint)
-                    {
-                        decimal win = Math.Round(bet * (decimal)cashoutAt.Value, 2);
-                        decimal profit = win - bet;
-                        Balance += win;
-
-                        AnsiConsole.MarkupLine($"\n[bold lime]✅ You cashed out at x{cashoutAt:F2}[/] for [bold]{win:C}[/] (profit [green]{profit:C}[/]).");
-                    }
 
                     // Blink the line red a few times on crash
-                    if (busted)
+                    for (int i = 0; i < 8; i++) // ~1s blink
                     {
-                        for (int i = 0; i < 8; i++) // ~1s blink
-                        {
-                            bool on = (i % 2 == 0);
-                            string blinkGraph = BuildLineGraphGrid(points, yMax, width, height, blinkOn: on, crashed: true);
-                            graphPanel = new Panel(new Markup(blinkGraph))
-                                .Header($"Bal: [green]{Balance:C}[/]  |  Bet: [yellow]{bet:C}[/]  |  x{mult:F2}")
-                                .Border(BoxBorder.Rounded).Expand();
+                        bool on = (i % 2 == 0);
+                        string blinkGraph = BuildLineGraphGrid(points, yMax, width, height, blinkOn: on, crashed: true, cashoutAt);
+                        graphPanel = new Panel(new Markup(blinkGraph))
+                            .Header($"Bal: [green]{Balance:C}[/]  |  Bet: [yellow]{bet:C}[/]  |  x{mult:F2}")
+                            .Border(BoxBorder.Rounded).Expand();
 
-                            statusPanel = new Panel(new Markup($"[bold red]💥 CRASHED at x{mult:F2}[/]"))
-                                .Border(BoxBorder.Double).Expand();
+                        statusPanel = new Panel(new Markup($"[bold red]💥 CRASHED at x{mult:F2}[/]"))
+                            .Border(BoxBorder.Double).Expand();
 
-                            ctx.UpdateTarget(new Rows(graphPanel, statusPanel));
-                            ctx.Refresh();
-                            Thread.Sleep(120);
-                        }
-                        break;
+                        ctx.UpdateTarget(new Rows(graphPanel, statusPanel));
+                        ctx.Refresh();
+                        Thread.Sleep(120);
                     }
-
-                    mult = Math.Round(mult + step, 2);
-                    Thread.Sleep(10); // ~100 updates/sec for smooth hundredths
+                    break;
                 }
+
             }
         });
+
+
+        if (cashedOut && cashoutAt.HasValue && cashoutAt.Value < crashPoint)
+        {
+            decimal win = Math.Round(bet * (decimal)cashoutAt.Value, 2);
+            decimal profit = win - bet;
+            Balance += win;
+
+            AnsiConsole.MarkupLine($"\n[bold lime]✅ You cashed out at x{cashoutAt!.Value:F2}[/] for [bold]{win:C}[/] (profit [green]{profit:C}[/]).");
+        }
 
         AnsiConsole.MarkupLine($"[bold]Current Balance:[/] [green]{Balance:C}[/]");
     }
@@ -313,7 +315,7 @@ class Program
     // - Y auto-scales to max (crash or current)
     // - Current (rightmost) point highlighted
     // - When crashed && blinkOn: line turns red
-    static string BuildLineGraphGrid(List<double> data, double maxY, int width, int height, bool blinkOn, bool crashed)
+    static string BuildLineGraphGrid(List<double> data, double maxY, int width, int height, bool blinkOn, bool crashed, double? cashoutAt = null)
     {
         if (maxY <= 0) maxY = 1;
         if (width <= 0 || height <= 0 || data.Count == 0) return "";
@@ -323,6 +325,21 @@ class Program
 
         // 2) Map column values to grid rows (0 = top, height-1 = bottom)
         var yRows = new int[width];
+
+        int cashoutX = -1;
+        int cashoutY = -1;
+
+        if (cashoutAt.HasValue && data.Count > 0)
+        {
+            int index = data.FindIndex(v => v >= cashoutAt.Value);
+            if (index != -1)
+            {
+                cashoutX = (int)Math.Round(index * (width - 1) / (double)(data.Count - 1));
+                if (cashoutX >= 0 && cashoutX < yRows.Length)
+                    cashoutY = yRows[cashoutX];
+            }
+        }
+
         for (int x = 0; x < width; x++)
         {
             double norm = Math.Clamp(cols[x] / maxY, 0, 1);
@@ -372,6 +389,12 @@ class Program
             int lastY = yRows[lastX];
             grid[lastY, lastX] = '●';
             color[lastY, lastX] = pointColor;
+        }
+
+        if (cashoutX >= 0 && cashoutY >= 0)
+        {
+            grid[cashoutY, cashoutX] = '↓';
+            color[cashoutY, cashoutX] = "lime";
         }
 
         // 6) Render with axes
